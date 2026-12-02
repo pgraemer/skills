@@ -20,3 +20,12 @@ skills = ["security-audit"]
 url = "https://github.com/vercel-labs/agent-browser.git"
 ref = "1fde6b90e8f17474b2f122d4b4ce43a7fa0a6aa0"
 skills = ["agent-browser"]
+
+# ponytail is Dietrich Gebert's "lazy senior dev" mode: the smallest change
+# that fully solves a task. Pinned to a commit. Its hooks, which turn it on
+# for every session, are not imported; the skill loads on coding tasks.
+[[import]]
+url = "https://github.com/DietrichGebert/ponytail.git"
+ref = "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
+path = "skills"
+skills = ["ponytail", "ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-help", "ponytail-gain"]
