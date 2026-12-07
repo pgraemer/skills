@@ -12,7 +12,7 @@ skills = [
   "friction-driven-development",
   "ponytail", "ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-help", "ponytail-gain",
 ]
-instructions = ["planning", "coding", "writing"]
+instructions = ["collaboration", "planning", "coding", "writing"]
 
 [groups.work]
 description = "At work: Jira tickets and small pull requests"
