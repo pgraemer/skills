@@ -29,7 +29,7 @@ include = ["global"]
 # to his "grilling" skill, so both are needed.
 [[import]]
 url = "https://github.com/mattpocock/skills.git"
-ref = "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+ref = "3e16bfae7f8810fc16e49adce5e7fe0773c79762"
 skills = ["grill-me", "grilling"]
 
 # security-audit is Cloudflare's skill, pinned to a commit.
