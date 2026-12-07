@@ -13,6 +13,12 @@ description: How I want prose, commits, pull requests and tickets written
 * **Pull requests:** Keep the description short, and explain what the
   diff can't: how the change is built and why it was made that way. Don't
   restate the code changes file by file.
+* **Describe the diff against the base, not the history.** A pull request
+  description says what changes compared to the base branch (`main`, or the
+  previous pull request in a stack). When you update a description, rewrite
+  it from the current diff. Don't describe intermediate states, approaches
+  that were tried and dropped, or fixes to code that never reached the base
+  branch.
 * **Diagrams for complex flows.** When the change involves a flow that is
   hard to follow in prose (several steps, services, states or branches),
   add a small Mermaid diagram to the description: a sequence diagram for
