@@ -16,6 +16,10 @@ description: How I want prose, commits, pull requests and tickets written
 * **Frontend changes** ideally come with a screenshot of the result in the
   description: the page or the component. A mock is fine. When there is
   no screenshot, don't mention it or explain why.
+* **Take the screenshot yourself.** When the `agent-browser` skill is
+  available, open the changed page or component with it and take the
+  screenshot before you write the description. If you can't attach the
+  image to the pull request, give me the file path so I can add it.
 * **No routine checks in a pull request.** Leave out test runs and
   validations that belong to the toolchain anyway, such as `npm run lint`
   or `npm run test`. Add a `Testing` section only for testing that went
