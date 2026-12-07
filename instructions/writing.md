@@ -13,6 +13,12 @@ description: How I want prose, commits, pull requests and tickets written
 * **Pull requests:** Keep the description short, and explain what the
   diff can't: how the change is built and why it was made that way. Don't
   restate the code changes file by file.
+* **Diagrams for complex flows.** When the change involves a flow that is
+  hard to follow in prose (several steps, services, states or branches),
+  add a small Mermaid diagram to the description: a sequence diagram for
+  calls between parts, a flowchart for decisions, a state diagram for
+  states. Show only what the change is about, in a handful of nodes. A
+  simple change gets no diagram.
 * **Frontend changes** ideally come with a screenshot of the result in the
   description: the page or the component. A mock is fine. When there is
   no screenshot, don't mention it or explain why.
