@@ -15,6 +15,7 @@ All skills are in the group `global`.
 | `security-audit` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools and libraries, up to a full audit with a report. Imported from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), see `registry.toml`. |
 | `agent-browser` | Lets the agent drive a browser through the `agent-browser` CLI: open pages, fill forms, click, take screenshots, test web apps. Needs the CLI (`npm i -g agent-browser && agent-browser install`). Imported from [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser), see `registry.toml`. |
 | `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-debt`, `ponytail-help`, `ponytail-gain` | Lazy senior dev mode: the smallest change that fully solves a task, with reviews and audits in the same spirit. Its session hooks are not imported, so the mode is not on from the start of every session; say `/ponytail` to turn it on. Imported from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), see `registry.toml`. |
+| `gh-stack` | Creates and maintains stacked pull requests with GitHub's `gh stack` CLI. Needs the extension (`gh extension install github/gh-stack`). Imported from [github/gh-stack](https://github.com/github/gh-stack), see `registry.toml`. |
 | [`friction-driven-development`](misc/friction-driven-development/SKILL.md) | Lets someone without inside knowledge try a real task through one surface of a product, and fixes what gets in their way: each friction point is verified, fixed with the smallest change and confirmed by another attempt. |
 
 ## Instructions
@@ -30,7 +31,7 @@ Standing guidance that always applies. Each is a Markdown file in
 | [`coding`](instructions/coding.md) | global | The agent owns the code it writes, plus comments, TypeScript, testing and verification. |
 | [`writing`](instructions/writing.md) | global | Prose style, commits, pull requests and tickets. |
 | [`jira`](instructions/jira.md) | work | Keeps a named Jira ticket in step with the work: in progress and active sprint at the start, in test while testing, waiting for the pull request once it is open. |
-| [`pull-request-size`](instructions/pull-request-size.md) | work | Flags a change that grows past about 400 lines and proposes how to split it into smaller pull requests. |
+| [`pull-request-size`](instructions/pull-request-size.md) | work | Flags a change that grows past about 400 lines, proposes a split into a stack of pull requests, and builds it with `gh stack` once you agree. |
 
 ## Subscribe
 

@@ -19,6 +19,13 @@ description: How I want prose, commits, pull requests and tickets written
   calls between parts, a flowchart for decisions, a state diagram for
   states. Show only what the change is about, in a handful of nodes. A
   simple change gets no diagram.
+* **A pull request in a stack shows the whole.** Start the description with
+  one line on the overall goal and which part this is ("Part 2 of 4:
+  ..."), then list all parts with this one marked. When there is a
+  diagram, every pull request in the stack shows the same diagram of the
+  whole flow, with only this pull request's part highlighted: a
+  `classDef` for its nodes in a flowchart, a `rect` around its calls in a
+  sequence diagram. The rest of the description is about this part.
 * **Frontend changes** ideally come with a screenshot of the result in the
   description: the page or the component. A mock is fine. When there is
   no screenshot, don't mention it or explain why.
