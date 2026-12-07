@@ -1,5 +1,28 @@
 version = 1
 
+# Everything is in "global". "work" adds what only fits a job: Jira and small
+# pull requests. "private" is global alone. Without a choice a subscriber
+# gets private.
+default_groups = ["private"]
+
+[groups.global]
+description = "For everything"
+skills = [
+  "grill-me", "grilling", "security-audit", "agent-browser",
+  "friction-driven-development",
+  "ponytail", "ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-help", "ponytail-gain",
+]
+instructions = ["coding", "writing"]
+
+[groups.work]
+description = "At work: Jira tickets and small pull requests"
+include = ["global"]
+instructions = ["jira", "pull-request-size"]
+
+[groups.private]
+description = "Private projects"
+include = ["global"]
+
 # grill-me is Matt Pocock's skill, pinned to a commit. It is imported
 # instead of copied, so it can be updated by moving the ref. It hands over
 # to his "grilling" skill, so both are needed.
