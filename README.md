@@ -24,6 +24,7 @@ Standing guidance that always applies. Each is a Markdown file in
 
 | Instruction | Group | What it covers |
 |---|---|---|
+| [`planning`](instructions/planning.md) | global | Plans features as process steps that each work end to end, and flags a split into backend and frontend. |
 | [`coding`](instructions/coding.md) | global | The agent owns the code it writes, plus comments, TypeScript, testing and verification. |
 | [`writing`](instructions/writing.md) | global | Prose style, commits, pull requests and tickets. |
 | [`jira`](instructions/jira.md) | work | Keeps a named Jira ticket in step with the work: in progress and active sprint at the start, in test while testing, waiting for the pull request once it is open. |
@@ -35,7 +36,7 @@ Everything is sorted into three groups:
 
 | Group | Contains |
 |---|---|
-| `global` | All skills, and the `coding` and `writing` instructions |
+| `global` | All skills, and the `planning`, `coding` and `writing` instructions |
 | `private` | `global` alone. What you get when you choose no group. |
 | `work` | `global` plus the `jira` and `pull-request-size` instructions |
 
