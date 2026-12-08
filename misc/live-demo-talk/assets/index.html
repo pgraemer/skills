@@ -1,0 +1,684 @@
+<title>TALK_TITLE</title>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+  :root {
+    /* Brand palette on a warm near-black. Swap these for the colours of the talk;
+       --blue-light is a tint for blue text on dark. */
+    --bg: #131210;
+    --surface: #1c1a18;
+    --panel: #181614;
+    --line: #3d3934;
+    --line-soft: #2b2825;
+    --text: #E6E2DC;
+    --muted: #BFB8AF;
+    --faint: #9D968D;
+    --gold: #FEC037;
+    --gold-soft: rgba(254, 192, 55, .13);
+    --blue: #0060FF;
+    --blue-light: #6ea4ff;
+    --blue-soft: rgba(0, 96, 255, .18);
+    --orange: #FE8623;
+    --serif: 'Spectral', Georgia, 'Times New Roman', serif;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --cp: #cfd6de;  /* plain */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--blue); width: 0%;
+    transition: width .35s ease; z-index: 30;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #progress { transition: none; }
+  }
+
+  #deck { height: 100%; }
+
+  .slide {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+    padding: 4.5rem clamp(1.5rem, 5vw, 5rem) 5.5rem;
+  }
+  .slide.active { display: block; }
+  .slide-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.75rem;
+  }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .kicker .dim { color: var(--faint); }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    line-height: 1.05;
+    text-wrap: balance;
+    letter-spacing: -.01em;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+    color: var(--muted);
+    max-width: 62ch;
+  }
+  .lede strong { color: var(--text); font-weight: 500; }
+  em.term { font-family: var(--serif); font-style: italic; }
+
+  .note {
+    color: var(--muted);
+    font-size: .95rem;
+    max-width: 70ch;
+  }
+  .note strong { color: var(--text); font-weight: 600; }
+  .note code, .card p code, .lede code, li code {
+    font-family: var(--mono);
+    font-size: .85em;
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    padding: .1em .35em;
+    color: var(--cp);
+    white-space: nowrap;
+  }
+
+  /* ---- deck chrome ---- */
+  #chrome {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem clamp(1.5rem, 5vw, 5rem);
+    background: linear-gradient(transparent, var(--bg) 55%);
+    z-index: 20;
+    pointer-events: none;
+  }
+  #chrome > * { pointer-events: auto; }
+  #dots { display: flex; gap: .5rem; }
+  #dots button {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--line);
+    cursor: pointer;
+    padding: 0;
+  }
+  #dots button.on { background: var(--gold); }
+  #dots button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .navbtns { display: flex; gap: .5rem; align-items: center; }
+  .navbtns button {
+    font-family: var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 6px;
+    width: 34px; height: 34px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .navbtns button:hover { color: var(--gold); border-color: var(--gold); }
+  .navbtns button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #counter { font-family: var(--mono); font-size: .75rem; color: var(--faint); }
+
+  .keyhint { font-family: var(--mono); font-size: .78rem; color: var(--faint); }
+  .keyhint kbd {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: .1rem .4rem;
+    font-size: .72rem;
+    color: var(--muted);
+  }
+
+  .closing {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--gold);
+  }
+  /* ---- print / PDF export ---- */
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html { font-size: 11px; }
+    html, body { height: auto; overflow: visible; background: var(--bg); }
+    h1 { font-size: 3.6rem; }
+    h2 { font-size: 2.2rem; }
+    .lede { font-size: 1.15rem; }
+    .slide-inner { gap: 1.25rem; }
+    #progress, #chrome, .keyhint { display: none !important; }
+    #deck { height: auto; }
+    .slide {
+      display: block !important;
+      height: auto;
+      overflow: visible;
+      break-after: page;
+      padding: 12mm 16mm;
+    }
+    .slide-inner { min-height: 0; justify-content: flex-start; }
+    a { text-decoration: none; }
+  }
+
+  a { color: var(--gold); text-decoration-color: rgba(254,192,55,.4); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--gold); }
+  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 2px; }
+
+  /* ---- statement slides and the live demo rig ---- */
+  h2.statement {
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    line-height: 1.08;
+    letter-spacing: -.01em;
+  }
+  h2 em { font-style: italic; color: var(--gold); }
+  .sub {
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    color: var(--muted);
+    max-width: 44ch;
+  }
+  .sub strong { color: var(--text); font-weight: 500; }
+  .artefact {
+    font-family: var(--mono);
+    font-size: .85rem;
+    color: var(--faint);
+  }
+  .artefact b { color: var(--gold); font-weight: 400; }
+
+  .nums { display: flex; gap: clamp(2rem, 7vw, 6rem); flex-wrap: wrap; }
+  .nums div { display: flex; flex-direction: column; }
+  .nums .n {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(4rem, 11vw, 7.5rem);
+    line-height: 1;
+    color: var(--gold);
+  }
+  .nums .l {
+    font-family: var(--mono);
+    font-size: .8rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .track { display: flex; align-items: stretch; gap: .75rem; flex-wrap: wrap; font-family: var(--mono); }
+  .track .step {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .9rem 1.2rem;
+    min-width: 10rem;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+  }
+  .track .step b { font-size: 1.1rem; font-weight: 500; color: var(--muted); }
+  .track .step span { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  .track .step.done { border-color: rgba(0,96,255,.5); background: var(--blue-soft); }
+  .track .step.done b, .track .step.done span { color: var(--blue-light); }
+  .track .arrow { align-self: center; color: var(--faint); }
+  .track .step.running { border-color: rgba(254,192,55,.55); background: var(--gold-soft); }
+  .track .step.running b, .track .step.running span { color: var(--gold); }
+
+  /* demo state, visible on every slide once the demo has started */
+  #demoBar {
+    position: fixed;
+    top: 1.1rem;
+    right: clamp(1.5rem, 5vw, 5rem);
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .4rem;
+    max-width: 38rem;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    z-index: 25;
+  }
+  #demoJob .who #demoNote {
+    max-width: 24rem;
+    margin-top: .2rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .78rem;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  #demoNote:empty { display: none; }
+  #demoBar.on { display: flex; }
+  #demoBar .steps { display: flex; align-items: center; gap: .4rem; }
+  #demoBar .lbl { color: var(--faint); margin-right: .3rem; }
+  #demoBar [data-step] {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: .2rem .65rem;
+    color: var(--faint);
+  }
+  #demoBar .running { border-color: rgba(254,192,55,.55); background: var(--gold-soft); color: var(--gold); }
+  #demoBar .done { border-color: rgba(0,96,255,.5); background: var(--blue-soft); color: var(--blue-light); }
+  #demoBar .done::before { content: '\2713\00a0'; }
+
+  /* job badge: who the agent is right now, with one looping icon per job */
+  #demoJob {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .35rem .8rem .35rem .45rem;
+    border: 1px solid rgba(254,192,55,.55);
+    border-radius: 10px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  #demoJob.swap { animation: jobSwap .9s cubic-bezier(.2, .9, .3, 1.2); }
+  @keyframes jobSwap {
+    0% { transform: perspective(300px) rotateX(-90deg) scale(.85); box-shadow: 0 0 0 0 rgba(254,192,55,.7); }
+    60% { transform: perspective(300px) rotateX(12deg) scale(1.06); }
+    100% { transform: none; box-shadow: 0 0 0 16px rgba(254,192,55,0); }
+  }
+  #demoJob .who { display: flex; flex-direction: column; gap: .1rem; }
+  #demoJob .who span { font-size: .58rem; color: var(--faint); }
+  #demoJob .who b {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  #demoJob svg {
+    display: none;
+    width: 2.4rem; height: 2.4rem;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  #demoBar[data-job="1"] .job-ticket,
+  #demoBar[data-job="2"] .job-proto,
+  #demoBar[data-job="3"] .job-pr,
+  #demoBar[data-job="4"] .job-done { display: block; }
+  #demoBar[data-job="4"] #demoJob { color: var(--blue-light); border-color: rgba(0,96,255,.6); background: var(--blue-soft); }
+
+  /* ticket author: three lines write themselves, then the page clears */
+  .job-ticket .ln { stroke-dasharray: 14; stroke-dashoffset: 14; animation: jobWrite 2.6s linear infinite; }
+  .job-ticket .l2 { animation-delay: .5s; }
+  .job-ticket .l3 { animation-delay: 1s; }
+  @keyframes jobWrite { 0% { stroke-dashoffset: 14; } 22%, 78% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 14; } }
+
+  /* prototyper: blocks of a screen pop in one after the other */
+  .job-proto .blk { fill: currentColor; stroke: none; opacity: 0; transform-box: fill-box; transform-origin: center; animation: jobPop 2.8s ease-out infinite; }
+  .job-proto .b2 { animation-delay: .35s; }
+  .job-proto .b3 { animation-delay: .7s; }
+  .job-proto .b4 { animation-delay: 1.05s; }
+  @keyframes jobPop { 0% { opacity: 0; transform: scale(.3); } 14%, 74% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+  /* software engineer: a commit travels along a branch back to main */
+  .job-pr .commit { fill: currentColor; stroke: none; }
+  .job-pr .dot { fill: var(--bg); }
+
+  /* done: the tick draws once */
+  .job-done .tick { stroke-dasharray: 22; stroke-dashoffset: 22; animation: jobTick .7s .3s ease-out forwards; }
+  @keyframes jobTick { to { stroke-dashoffset: 0; } }
+
+  /* the note reads like something being typed while a job is running */
+  #demoBar:not([data-job="4"]) #demoNote::after { content: '\258D'; margin-left: .15em; color: var(--gold); animation: jobCaret 1s steps(1) infinite; }
+  @keyframes jobCaret { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #demoJob, #demoJob *, #demoNote::after { animation: none !important; } .job-ticket .ln, .job-done .tick { stroke-dashoffset: 0; } .job-proto .blk { opacity: 1; } }
+
+  .running { animation: demoPulse 1.6s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .running { animation: none; } }
+  @media print { #demoBar { display: none !important; } }
+
+  .issues { display: flex; flex-direction: column; font-family: var(--mono); font-size: clamp(.85rem, 1.5vw, 1.05rem); }
+  .issues div {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 1rem;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--muted);
+  }
+  .issues div span { color: var(--faint); }
+  .issues div b { color: var(--orange); font-weight: 400; }
+
+  .examples div b { color: var(--gold); }
+
+  /* fake mouse pointer, moved from the prompter's point chips */
+  #pointer {
+    position: fixed; left: 0; top: 0; z-index: 40;
+    width: 30px; height: 30px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(50vw, 92vh);
+    transition: transform .7s cubic-bezier(.3, .1, .2, 1), opacity .3s;
+  }
+  #pointer.on { opacity: 1; }
+  #pointer::before {
+    content: '';
+    position: absolute; left: -36px; top: -36px;
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(254,192,55,.25);
+    border: 2px solid rgba(254,192,55,.7);
+  }
+  #pointer svg { position: absolute; left: 0; top: 0; width: 37px; height: 51px; }
+  @media (prefers-reduced-motion: reduce) { #pointer { transition: none; } }
+  @media print { #pointer { display: none; } }
+</style>
+
+<div id="progress"></div>
+
+<div id="pointer" aria-hidden="true"><svg width="22" height="30" viewBox="0 0 22 30"><path d="M1 1v23l6-5.5 4 9.5 4-1.8-4-9.2h8.5z" fill="#fff" stroke="#131210" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+
+<div id="demoBar">
+  <div class="steps">
+    <span class="lbl">your idea</span>
+    <span data-step="ticket">ticket</span>
+    <span data-step="proto">prototype</span>
+    <span data-step="pr">pull request</span>
+  </div>
+  <div id="demoJob">
+    <svg class="job-ticket" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="5" width="24" height="30" rx="3"/><path class="ln l1" d="M13 13h14"/><path class="ln l2" d="M13 20h14"/><path class="ln l3" d="M13 27h14"/></svg>
+    <svg class="job-proto" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="30" height="26" rx="3"/><path d="M5 13h30"/><rect class="blk b1" x="9" y="17" width="9" height="8" rx="1"/><rect class="blk b2" x="21" y="17" width="10" height="3" rx="1"/><rect class="blk b3" x="21" y="22" width="7" height="3" rx="1"/><rect class="blk b4" x="9" y="27" width="22" height="3" rx="1"/></svg>
+    <svg class="job-pr" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 9v22"/><path d="M13 11C13 17 27 15 27 20S13 23 13 29"/><circle class="dot" cx="13" cy="8" r="3"/><circle class="dot" cx="13" cy="32" r="3"/><circle class="commit" r="3.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M13 11C13 17 27 15 27 20S13 23 13 29"/></circle></svg>
+    <svg class="job-done" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14"/><path class="tick" d="M13 20.5l5 5 9.5-10.5"/></svg>
+    <span class="who"><span>the agent · current job</span><b id="demoJobTitle"></b><span id="demoNote"></span></span>
+  </div>
+</div>
+
+<main id="deck">
+
+  <!-- ══════════ 1 · TITLE ══════════ -->
+  <section class="slide active">
+    <div class="slide-inner">
+      <div class="kicker">TALK_KICKER</div>
+      <h1>TALK_TITLE</h1>
+      <p class="lede">One line on what the room gets, <strong>and what it costs.</strong></p>
+      <p class="keyhint"><kbd>→</kbd> next slide &nbsp; <kbd>←</kbd> back</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 2 · DEMO KICK-OFF ══════════ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">00 <span class="dim">· before we start</span></div>
+      <h2 class="statement">First, I need an idea from <em>you</em>.</h2>
+      <div class="track">
+        <div class="step done"><b>Your idea</b><span>now</span></div>
+        <span class="arrow">→</span>
+        <div class="step" data-step="ticket"><b>Ticket</b><span>waiting</span></div>
+        <span class="arrow">→</span>
+        <div class="step" data-step="proto"><b>Prototype</b><span>waiting</span></div>
+        <span class="arrow">→</span>
+        <div class="step" data-step="pr"><b>Pull request</b><span>waiting</span></div>
+      </div>
+      <p class="sub">See you in a while.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 3 · STATEMENT ══════════ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">01 <span class="dim">· section</span></div>
+      <h2 class="statement">One claim, written as a <em>sentence</em>.</h2>
+      <p class="sub">An optional second line. <strong>The part that has to land.</strong></p>
+    </div>
+  </section>
+
+  <!-- ══════════ 4 · NUMBERS ══════════ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">01 <span class="dim">· section</span></div>
+      <h2 class="statement">A claim that numbers carry.</h2>
+      <div class="nums">
+        <div><span class="n">12</span><span class="l">what was counted</span></div>
+        <div><span class="n">0</span><span class="l">the one that matters</span></div>
+      </div>
+      <p class="artefact">Where the numbers come from, and when they were counted</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 5 · BUFFER (stay here until the demo agent is done) ══════════ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">02 <span class="dim">· show and tell</span></div>
+      <h2>Real examples, <em>opened from the speaker view</em>.</h2>
+      <div class="issues examples">
+        <div><span>#101</span><p>What it is: <b>why it is worth showing</b></p></div>
+        <div><span>#102</span><p>What it is: <b>why it is worth showing</b></p></div>
+        <div><span>#103</span><p>What it is: <b>why it is worth showing</b></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6 · REVEAL ══════════ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">03 <span class="dim">· the demo</span></div>
+      <h2 class="statement">Remember your idea?</h2>
+      <div class="track">
+        <div class="step done"><b>Your idea</b><span>minute 1</span></div>
+        <span class="arrow">→</span>
+        <div class="step" data-step="ticket"><b>Ticket</b><span>waiting</span></div>
+        <span class="arrow">→</span>
+        <div class="step" data-step="proto"><b>Prototype</b><span>waiting</span></div>
+        <span class="arrow">→</span>
+        <div class="step" data-step="pr"><b>Pull request</b><span>waiting</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 7 · CLOSE ══════════ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">thank you</div>
+      <h2 class="statement">The thesis, <em>once more</em>.</h2>
+      <p class="closing">Questions, objections, ideas for the next demo.</p>
+    </div>
+  </section>
+
+</main>
+
+<div id="chrome">
+  <span id="counter">1 / 7</span>
+  <div id="dots"></div>
+  <div class="navbtns">
+    <button id="prevBtn" aria-label="Previous slide">←</button>
+    <button id="nextBtn" aria-label="Next slide">→</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap = document.getElementById('dots');
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var current = 0;
+
+  slides.forEach(function (_, i) {
+    var d = document.createElement('button');
+    d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    d.addEventListener('click', function () { go(i); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  /* sync with prompt.html (presenter view). Keys must match prompt.html exactly. */
+  var SYNC_KEY = 'TALK_SLUG-slide';
+  var ACTION_KEY = 'TALK_SLUG-action';
+  var bc = null;
+  try { bc = new BroadcastChannel('TALK_SLUG-sync'); } catch (e) {}
+  function announce(i) {
+    try { localStorage.setItem(SYNC_KEY, String(i)); } catch (e) {}
+    if (bc) bc.postMessage(i);
+  }
+
+  function go(i, fromRemote) {
+    if (i < 0 || i >= slides.length) return;
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('on');
+    current = i;
+    slides[current].classList.add('active');
+    dots[current].classList.add('on');
+    slides[current].scrollTop = 0;
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
+    point('off');
+    if (!fromRemote) announce(i);
+  }
+
+  /* spec is 'off' or '<selector>|<index>'; a selector starting with # is looked up in the
+     whole page (the demo bar), anything else inside the current slide */
+  function point(spec) {
+    var pointer = document.getElementById('pointer');
+    var parts = spec.split('|');
+    var scope = parts[0].charAt(0) === '#' ? document : slides[current];
+    var target = spec === 'off' ? null : scope.querySelectorAll(parts[0])[parseInt(parts[1], 10) || 0];
+    pointer.classList.toggle('on', !!target);
+    if (!target) return;
+    var r = target.getBoundingClientRect();
+    pointer.style.transform = 'translate(' + (r.left + r.width / 2) + 'px,' + (r.top + r.height * .75) + 'px)';
+  }
+
+  /* remote-control actions sent from prompt.html `controls`. One branch per action name. */
+  var lastNonce = null;
+  try {
+    var pending = localStorage.getItem(ACTION_KEY);
+    if (pending) lastNonce = JSON.parse(pending).nonce;
+  } catch (e) {}
+
+  function handleAction(name) {
+    if (name === 'demo-start') { setDemo(1); }
+    else if (name === 'demo-ticket') { setDemo(2); }
+    else if (name === 'demo-proto') { setDemo(3); }
+    else if (name === 'demo-pr') { setDemo(4); }
+    else if (name === 'demo-reset') { setDemo(0); }
+    else if (name.indexOf('point:') === 0) { point(name.slice(6)); }
+  }
+
+  if (bc) bc.onmessage = function (e) {
+    if (e.data && typeof e.data === 'object' && e.data.type === 'action') {
+      if (e.data.nonce === lastNonce) return;
+      lastNonce = e.data.nonce;
+      handleAction(e.data.name);
+      return;
+    }
+    var i = parseInt(e.data, 10);
+    if (!isNaN(i) && i !== current) go(i, true);
+  };
+  setInterval(function () {
+    try {
+      var v = parseInt(localStorage.getItem(SYNC_KEY), 10);
+      if (!isNaN(v) && v !== current) go(v, true);
+      var raw = localStorage.getItem(ACTION_KEY);
+      if (raw) {
+        var act = JSON.parse(raw);
+        if (act.nonce !== lastNonce) { lastNonce = act.nonce; handleAction(act.name); }
+      }
+    } catch (e) {}
+  }, 300);
+
+  document.getElementById('prevBtn').addEventListener('click', function () { go(current - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function () { go(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(slides.length - 1); }
+  });
+
+  var fromHash = parseInt(location.hash.slice(1), 10);
+  go(isNaN(fromHash) ? 0 : Math.min(Math.max(fromHash - 1, 0), slides.length - 1));
+
+  /* demo state: 0 not started, 1..3 = that step is running, 4 = all done.
+     Drives the bar on every slide and the trackers on the kick-off and reveal slides; survives a reload. */
+  var DEMO_KEY = 'TALK_SLUG-demo';
+  var DEMO_STEPS = ['ticket', 'proto', 'pr'];
+  var DEMO_JOBS = ['', 'Ticket author', 'Prototyper', 'Software engineer', 'Done. Over to a human'];
+  function setDemo(state) {
+    try { localStorage.setItem(DEMO_KEY, String(state)); } catch (e) {}
+    var bar = document.getElementById('demoBar');
+    bar.classList.toggle('on', state > 0);
+    if (bar.getAttribute('data-job') !== String(state)) {
+      bar.setAttribute('data-job', state);
+      document.getElementById('demoJobTitle').textContent = DEMO_JOBS[state];
+      /* restart the badge's entrance so every change of job is visible on the slide */
+      var badge = document.getElementById('demoJob');
+      badge.classList.remove('swap');
+      void badge.offsetWidth;
+      badge.classList.add('swap');
+    }
+    DEMO_STEPS.forEach(function (step, idx) {
+      var status = state > idx + 1 ? 'done' : state === idx + 1 ? 'running' : 'waiting';
+      var els = document.querySelectorAll('[data-step="' + step + '"]');
+      for (var k = 0; k < els.length; k++) {
+        els[k].classList.toggle('done', status === 'done');
+        els[k].classList.toggle('running', status === 'running');
+        var label = els[k].querySelector('span');
+        if (label) label.textContent = status;
+      }
+    });
+  }
+  var storedDemo = 0;
+  try { storedDemo = parseInt(localStorage.getItem(DEMO_KEY), 10) || 0; } catch (e) {}
+  setDemo(storedDemo);
+
+  /* live reports from the demo agent, served by server.py (start-talk.sh).
+     The prompter buttons stay as a manual override; a newer report wins again. */
+  var noteEl = document.getElementById('demoNote');
+  var lastSeq = 0;
+  var agentPoll = null;
+  function pollAgent() {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'status');
+    x.onload = function () {
+      if (x.status === 404) { clearInterval(agentPoll); return; }
+      var st;
+      try { st = JSON.parse(x.responseText); } catch (e) { return; }
+      if (st.seq === lastSeq) return;
+      lastSeq = st.seq;
+      setDemo(st.stage);
+      noteEl.textContent = st.note;
+    };
+    x.send();
+  }
+  if (location.protocol.indexOf('http') === 0) {
+    pollAgent();
+    agentPoll = setInterval(pollAgent, 1000);
+  }
+})();
+</script>

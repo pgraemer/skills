@@ -1,0 +1,730 @@
+<title>TALK_TITLE · Prompter</title>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #0c1016;
+    --surface: #141b25;
+    --line: #2a3542;
+    --line-soft: #1f2833;
+    --text: #edeae2;
+    --muted: #94a1b1;
+    --faint: #64717f;
+    --gold: #e3a94f;
+    --gold-soft: rgba(227, 169, 79, .12);
+    --green: #8fbe95;
+    --serif: 'Spectral', Georgia, serif;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line-soft);
+    flex-wrap: wrap;
+  }
+  #slideNo {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  #slideTitle {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+    flex: 1;
+    min-width: 12ch;
+  }
+  .clocks {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  #elapsed { font-size: 1.4rem; color: var(--green); }
+  #elapsed.over { color: #d9756a; }
+  #clock { font-size: .95rem; color: var(--faint); }
+  .clocks button {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .08em;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: .3rem .7rem;
+    cursor: pointer;
+  }
+  .clocks button:hover { color: var(--gold); border-color: var(--gold); }
+  .clocks button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.75rem clamp(1.25rem, 4vw, 3rem) 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: 2.5rem;
+    align-items: start;
+  }
+  #script { display: flex; flex-direction: column; gap: 1.5rem; }
+  /* instructions, agent status and demo buttons stay in view beside the text while it scrolls */
+  #side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: calc(100vh - 13rem);
+    overflow-y: auto;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    #side { position: static; max-height: none; order: -1; }
+  }
+
+  .budget {
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--faint);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .budget b { color: var(--gold); font-weight: 500; }
+
+  #say {
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+    line-height: 1.55;
+    max-width: 66ch;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  #say p strong { color: var(--gold); font-weight: 600; }
+  #say p em { font-style: italic; }
+  #say code {
+    font-family: var(--mono);
+    font-size: .78em;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+    padding: .08em .35em;
+    white-space: nowrap;
+  }
+
+  /* stage directions inside the notes: pause (wait), ask (the room), todo (do something) */
+  #say .act {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: .5em;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    vertical-align: middle;
+    padding: .2em .7em;
+    margin: 0 .2em;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  #say .act.ask { color: var(--green); border-color: rgba(143,190,149,.5); }
+  #say .act.todo { color: var(--gold); border-color: rgba(227,169,79,.5); }
+  #say .act.now { color: #10151d; background: var(--gold); border-color: var(--gold); }
+  #say .act.spoken { opacity: .4; }
+  /* a point chip moves the fake pointer on the deck: one click per target, then off */
+  #say .act.point { cursor: pointer; opacity: 1; border-style: dashed; }
+  #say .act.point::before { content: '➤ '; }
+  #say .act.point::after { content: attr(data-progress); }
+  #say .act.point:hover, #say .act.point.live { color: #10151d; background: var(--gold); border-color: var(--gold); }
+
+  /* delivery: fast passages are smaller with a green », slow ones are spaced out, and a
+     faint slash after a sentence marks the breath the pacing takes there */
+  #say .fast { font-size: .86em; }
+  #say .fast::before { content: '» '; color: var(--green); }
+  #say .slow { letter-spacing: .07em; }
+  #say .w.breath::after { content: ' /'; color: var(--faint); letter-spacing: 0; }
+
+  /* pacing: words dim as the reading position passes them, at the chosen words per minute */
+  #say .w.spoken { color: var(--faint); }
+  #say .w.now { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: .22em; }
+  #wpm { font-size: .8rem; color: var(--muted); }
+  #pace {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .6rem clamp(1.25rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  #slideBar { flex: 1; max-width: 22rem; height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+  #slideBar span { display: block; height: 100%; width: 0; background: var(--green); }
+  #pace.over #slideBar span { background: #d9756a; }
+  #pace.over #slideClock { color: #d9756a; }
+  #paceDelta.behind { color: #d9756a; }
+  #paceDelta.ahead { color: var(--gold); }
+  #paceDelta.onpace { color: var(--green); }
+
+  #agent { font-family: var(--mono); font-size: .85rem; color: var(--green); }
+  #agent:empty { display: none; }
+
+  #controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+  #controls button {
+    font-family: var(--mono);
+    font-size: .72rem;
+    padding: .3rem .6rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  #controls button:hover, #controls button.on { background: var(--gold); border-color: var(--gold); color: #10151d; }
+  #controls button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #controls::before {
+    content: 'Demo state by hand';
+    width: 100%;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  #results, #links { display: flex; flex-wrap: wrap; gap: .6rem; }
+  #results:empty, #links:empty { display: none; }
+  #links a { text-decoration: none; }
+  #results button, #links a {
+    font-family: var(--mono);
+    font-size: .85rem;
+    padding: .6rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(143,190,149,.5);
+    background: transparent;
+    color: var(--green);
+    cursor: pointer;
+  }
+  #results button:hover, #links a:hover { background: var(--green); color: #10151d; }
+  #results button:focus-visible, #links a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  #results button::before, #links a::before { content: '↗ '; }
+
+  #cues { display: flex; flex-direction: column; gap: .5rem; }
+  #cues div {
+    font-family: var(--mono);
+    font-size: .8rem;
+    line-height: 1.45;
+    color: var(--muted);
+    border-left: 2px solid var(--gold);
+    padding: .1rem 0 .1rem .7rem;
+  }
+
+  footer {
+    border-top: 1px solid var(--line-soft);
+    padding: .9rem clamp(1.25rem, 4vw, 3rem) 1rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: var(--surface);
+  }
+  #next { font-size: .95rem; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #next b { color: var(--text); font-weight: 600; }
+  #next .lbl { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-right: .6rem; }
+  #syncState { font-family: var(--mono); font-size: .7rem; color: var(--faint); white-space: nowrap; }
+  #syncState.live { color: var(--green); }
+</style>
+
+<header>
+  <span id="slideNo">1 / 7</span>
+  <span id="slideTitle"></span>
+  <div class="clocks">
+    <span id="elapsed">00:00</span>
+    <button id="timerBtn">Start</button>
+    <button id="resetBtn">Reset</button>
+    <button id="slowerBtn" aria-label="Slower reading pace">−</button>
+    <span id="wpm"></span>
+    <button id="fasterBtn" aria-label="Faster reading pace">+</button>
+    <span id="clock"></span>
+  </div>
+</header>
+
+<div id="pace">
+  <span id="slideClock"></span>
+  <div id="slideBar"><span></span></div>
+  <span id="paceDelta"></span>
+</div>
+
+<main>
+  <div id="script">
+    <div class="budget" id="budget"></div>
+    <div id="say"></div>
+  </div>
+  <aside id="side">
+    <div id="cues"></div>
+    <div id="links"></div>
+    <div id="agent"></div>
+    <div id="results"></div>
+    <div id="controls"></div>
+  </aside>
+</main>
+
+<footer>
+  <span id="next"></span>
+  <span id="syncState">not connected: open index.html in the same browser</span>
+</footer>
+
+<script>
+(function () {
+  /* shown on every slide; the deck shows the resulting state on every slide too */
+  var demoControls = [
+    { label: 'started', action: 'demo-start' },
+    { label: 'Ticket ✓', action: 'demo-ticket' },
+    { label: 'Prototype ✓', action: 'demo-proto' },
+    { label: 'PR ✓', action: 'demo-pr' },
+    { label: 'reset', action: 'demo-reset' }
+  ];
+
+  /* stage directions for the `say` text; the pacing waits `seconds` on each one */
+  function act(kind, label, seconds, text) {
+    return '<span class="act ' + kind + '" data-wait="' + seconds + '">' + label + (seconds ? ' ' + seconds + 's' : '') + (text ? ' · ' + text : '') + '</span>';
+  }
+  function pause(seconds, text) { return act('pause', 'Pause', seconds, text); }
+  function ask(seconds, text) { return act('ask', 'Ask', seconds, text); }
+  function todo(seconds, text) { return act('todo', 'Do', seconds, text); }
+  /* targets: '<selector>|<index>' entries for the deck's fake pointer, visited one per click */
+  function pointAt(seconds, text, targets) {
+    return act('todo point', 'Point', seconds, text).replace('data-wait', 'data-point="' + targets.join(';') + '" data-wait');
+  }
+  /* delivery marks for a passage: fast for lists and run-ups, slow for the line that has to land */
+  function fast(text) { return '<span class="fast">' + text + '</span>'; }
+  function slow(text) { return '<span class="slow">' + text + '</span>'; }
+
+  /* One entry per slide, in slide order. Write everything in the language the talk is held in. */
+  var notes = [
+    {
+      title: 'Title',
+      budget: '1 min · total 1',
+      cues: [
+        'Share the screen with the slides; keep this window on the other screen.',
+        'Start: the timer also starts the pacing (underline in the text, slide bar, ahead or behind).',
+        'Marks in the text: » small = speak briskly. S p a c e d = slow, land every word. Gold = stress. / = breathe.',
+        'A dashed chip moves the pointer on the slides: click it, or press P.'
+      ],
+      say: [
+        'The opening line. Say what the room gets, and why it should care. ' + pause(2, 'let it land'),
+        'The one sentence the talk is about: <strong>the thesis, word for word as on the slide.</strong>'
+      ]
+    },
+    {
+      title: 'Demo kick-off: an idea from the room',
+      budget: '2.5 min · total 3.5',
+      cues: [
+        'Take the first SMALL idea. Decline anything the demo prompt rules out.',
+        'No idea after 15 seconds? Take the first one from backup-ideas.md.',
+        'The terminal stays off the shared screen. The agent opens nothing itself: a green button appears here for every result.',
+        'The demo buttons below are the manual override when a report does not arrive.'
+      ],
+      say: [
+        'Before I say anything clever, I need something from you. One small idea. ' + ask(30, 'wait for the idea; after 15 s take the backup idea'),
+        'Thank you. ' + todo(40, 'put the idea into the IDEA line of prompt.md, run the start command, come back to the slides') + ' And now <strong>I ignore it until the end</strong>.',
+        'The plan: your idea becomes a ticket, the ticket a prototype, the prototype a pull request. While I talk. ' + pointAt(3, 'the status at the top right', ['#demoBar|0'])
+      ]
+    },
+    {
+      title: 'One claim, written as a sentence',
+      budget: '1.5 min · total 5',
+      cues: ['Slow down. Let the sentence stand for two seconds before you speak.'],
+      say: [
+        pause(3, 'let them read the slide') + ' Say the claim in your own words.',
+        fast('A run-up, a list, three quick examples in a row.') + ' Then the turn.',
+        slow('The line that has to land.') + ' ' + pause(2)
+      ]
+    },
+    {
+      title: 'A claim that numbers carry',
+      budget: '1.5 min · total 6.5',
+      cues: ['Say where the numbers come from and when they were counted.'],
+      say: [
+        pointAt(0, 'first number, then the second', ['.nums .n|0', '.nums .n|1']) + ' Walk through the numbers in the order the pointer visits them.',
+        'End on the one that matters. <strong>Say why it matters.</strong>'
+      ]
+    },
+    {
+      title: 'Show and tell: real examples',
+      budget: '3 min · total 9.5',
+      cues: [
+        'Buffer slide. Stay here until the agent at the top right is done; if time is short, move on after two examples.',
+        'The links open in this browser. Bring that window onto the shared screen and ask whether everyone sees it.'
+      ],
+      links: [
+        { label: 'Example #101', url: 'https://example.com/101' },
+        { label: 'Example #102', url: 'https://example.com/102' }
+      ],
+      say: [
+        'Before we look at what became of your idea, this is what such results look like for real.',
+        todo(40, 'open “Example #101”, scroll slowly') + ' Say what this is and who made it.',
+        todo(30, 'open “Example #102”') + ' And the second one.'
+      ]
+    },
+    {
+      title: 'Reveal: remember your idea?',
+      budget: '4 min · total 13.5',
+      cues: [
+        'The green buttons open ticket, prototype and pull request. If one is missing, the link is in the terminal after STAGE DONE.',
+        'Not finished? Say so and show what is there.',
+        'Do not merge anything live.'
+      ],
+      say: [
+        'A while ago one of you had an idea. Let us see what became of it while I was talking.',
+        todo(15, 'open the ticket, zoom in') + ' Here is the ticket. Is this what you meant? ' + ask(25, 'address the person by name'),
+        todo(60, 'open the prototype, use the feature once') + ' Here is the prototype.',
+        todo(40, 'open the pull request, scroll slowly through the diff') + ' And here is the pull request. <strong>It is a draft, and it waits for a human.</strong>'
+      ]
+    },
+    {
+      title: 'Close',
+      budget: '1 min · total 14.5',
+      cues: ['Stop the timer. Leave this slide up during questions.'],
+      say: [
+        'Say what the demo skipped and which human gate stayed.',
+        pause(2, 'look up') + ' <strong>The thesis, once more.</strong> ' + pause(1) + ' Thank you.'
+      ]
+    }
+  ];
+
+  var current = 0;
+  var slideNo = document.getElementById('slideNo');
+  var slideTitle = document.getElementById('slideTitle');
+  var budget = document.getElementById('budget');
+  var controlsEl = document.getElementById('controls');
+  var cuesEl = document.getElementById('cues');
+  var linksEl = document.getElementById('links');
+  var sayEl = document.getElementById('say');
+  var nextEl = document.getElementById('next');
+  var syncState = document.getElementById('syncState');
+  var mainEl = document.querySelector('main');
+
+  var SYNC_KEY = 'TALK_SLUG-slide';
+  var bc = null;
+  try { bc = new BroadcastChannel('TALK_SLUG-sync'); } catch (e) {}
+
+  function render(i) {
+    var n = notes[i];
+    slideNo.textContent = (i + 1) + ' / ' + notes.length;
+    slideTitle.textContent = n.title;
+    budget.innerHTML = 'Budget <b>' + n.budget + '</b>';
+    controlsEl.innerHTML = '';
+    var lastAction = '';
+    try { lastAction = JSON.parse(localStorage.getItem(ACTION_KEY)).name; } catch (e) {}
+    (n.controls || []).concat(demoControls).forEach(function (c) {
+      var b = document.createElement('button');
+      b.textContent = c.label;
+      if (c.action === lastAction) b.className = 'on';
+      b.addEventListener('click', function () {
+        sendAction(c.action);
+        Array.prototype.forEach.call(controlsEl.children, function (other) { other.className = other === b ? 'on' : ''; });
+      });
+      controlsEl.appendChild(b);
+    });
+    cuesEl.innerHTML = n.cues.map(function (c) { return '<div>' + c + '</div>'; }).join('');
+    linksEl.innerHTML = (n.links || []).map(function (l) {
+      return '<a href="' + l.url + '" target="_blank" rel="noopener">' + l.label + '</a>';
+    }).join('');
+    sayEl.innerHTML = n.say.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+    resetPace();
+    nextEl.innerHTML = i + 1 < notes.length
+      ? '<span class="lbl">Next</span><b>' + notes[i + 1].title + '</b>'
+      : '<span class="lbl">Next</span>End of the talk';
+    mainEl.scrollTop = 0;
+  }
+
+  function announce(i) {
+    try { localStorage.setItem(SYNC_KEY, String(i)); } catch (e) {}
+    if (bc) bc.postMessage(i);
+  }
+
+  var ACTION_KEY = 'TALK_SLUG-action';
+  function sendAction(name) {
+    var nonce = Date.now();
+    try { localStorage.setItem(ACTION_KEY, JSON.stringify({ name: name, nonce: nonce })); } catch (e) {}
+    if (bc) bc.postMessage({ type: 'action', name: name, nonce: nonce });
+  }
+
+  function go(i, fromRemote) {
+    if (i < 0 || i >= notes.length) return;
+    current = i;
+    render(i);
+    if (!fromRemote) announce(i);
+    else markLive();
+  }
+
+  var liveTimeout = null;
+  function markLive() {
+    syncState.textContent = 'in sync with index.html';
+    syncState.classList.add('live');
+    clearTimeout(liveTimeout);
+    liveTimeout = setTimeout(function () { syncState.classList.remove('live'); }, 2000);
+  }
+
+  if (bc) bc.onmessage = function (e) {
+    var i = parseInt(e.data, 10);
+    if (!isNaN(i) && i !== current) go(i, true);
+  };
+  setInterval(function () {
+    try {
+      var v = parseInt(localStorage.getItem(SYNC_KEY), 10);
+      if (!isNaN(v) && v !== current) go(v, true);
+    } catch (e) {}
+  }, 300);
+
+  /* each click on a point chip sends the pointer to its next target; the click after the last one hides it */
+  function advancePointer(chip) {
+    var targets = chip.getAttribute('data-point').split(';');
+    var step = parseInt(chip.getAttribute('data-step'), 10) || 0;
+    var done = step >= targets.length;
+    sendAction('point:' + (done ? 'off' : targets[step]));
+    chip.setAttribute('data-step', done ? 0 : step + 1);
+    chip.setAttribute('data-progress', done ? '' : ' ' + (step + 1) + '/' + targets.length);
+    chip.classList.toggle('live', !done);
+    chip.classList.toggle('used', done);
+  }
+  sayEl.addEventListener('click', function (e) {
+    var chip = e.target.closest('.act.point');
+    if (chip) advancePointer(chip);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'p') {
+      var chip = sayEl.querySelector('.act.point.live') || sayEl.querySelector('.act.point:not(.used)');
+      if (chip) advancePointer(chip);
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(notes.length - 1); }
+  });
+
+  /* what the demo agent last reported to server.py; empty when opened without start-talk.sh */
+  var agentEl = document.getElementById('agent');
+  var AGENT_STAGES = ['not started', 'writing the ticket', 'building the prototype', 'working on the pull request', 'done'];
+  var agentPoll = null;
+
+  /* one button per result the agent reported; the server opens it on this machine */
+  var resultsEl = document.getElementById('results');
+  var RESULT_LABELS = [['ticket', 'Open ticket'], ['prototype', 'Open prototype'], ['pr', 'Open PR']];
+  var shownResults = '';
+  function showResults(results) {
+    var key = JSON.stringify(results);
+    if (key === shownResults) return;
+    shownResults = key;
+    resultsEl.innerHTML = '';
+    RESULT_LABELS.forEach(function (r) {
+      if (!results[r[0]]) return;
+      var b = document.createElement('button');
+      b.textContent = r[1];
+      b.title = results[r[0]];
+      b.addEventListener('click', function () {
+        var x = new XMLHttpRequest();
+        x.open('POST', 'open');
+        x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        x.send('what=' + r[0]);
+      });
+      resultsEl.appendChild(b);
+    });
+  }
+
+  function pollAgent() {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'status');
+    x.onload = function () {
+      if (x.status === 404) { clearInterval(agentPoll); return; }
+      var st;
+      try { st = JSON.parse(x.responseText); } catch (e) { return; }
+      agentEl.textContent = st.seq ? 'Agent: ' + AGENT_STAGES[st.stage] + (st.note ? ' · ' + st.note : '') : '';
+      showResults(st.results || {});
+    };
+    x.send();
+  }
+  if (location.protocol.indexOf('http') === 0) {
+    pollAgent();
+    agentPoll = setInterval(pollAgent, 1000);
+  }
+
+  /* elapsed timer + wall clock */
+  var elapsedEl = document.getElementById('elapsed');
+  var timerBtn = document.getElementById('timerBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var seconds = 0;
+  var running = false;
+  var tick = null;
+  var TALK_BUDGET = TALK_MINUTES * 60;
+
+  function fmt(s) {
+    var m = Math.floor(s / 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+  }
+  function setTimer(run) {
+    running = run;
+    timerBtn.textContent = run ? 'Pause' : 'Start';
+    clearInterval(tick);
+    if (run) tick = setInterval(function () {
+      seconds++;
+      elapsedEl.textContent = fmt(seconds);
+      elapsedEl.classList.toggle('over', seconds > TALK_BUDGET);
+    }, 1000);
+  }
+  /* pacing: while the timer runs, a reading position moves through the notes at `wpm`,
+     the slide bar fills against the slide budget, and the delta compares the talk clock
+     with where the budgets say you should be. */
+  var WPM_KEY = 'TALK_SLUG-wpm';
+  var PACE_STEP = 200;
+  var wpm = 120;
+  try { wpm = parseInt(localStorage.getItem(WPM_KEY), 10) || 120; } catch (e) {}
+  var wpmEl = document.getElementById('wpm');
+  var paceEl = document.getElementById('pace');
+  var slideClock = document.getElementById('slideClock');
+  var slideBarFill = document.querySelector('#slideBar span');
+  var paceDelta = document.getElementById('paceDelta');
+  var budgets = notes.map(function (n) { return parseFloat(n.budget) * 60; });
+  var startsAt = [];
+  budgets.reduce(function (sum, b) { startsAt.push(sum); return sum + b; }, 0);
+  var words = [];
+  var slideMs = 0;
+  var lastPos = -1;
+
+  /* returns the pacing units in reading order: one span per word, plus the .act chips,
+     which hold the reading position for their data-wait seconds */
+  function wrapWords(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(function (t) {
+      if (t.parentNode.className.indexOf('act') === 0) return;
+      var frag = document.createDocumentFragment();
+      t.nodeValue.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var s = document.createElement('span');
+        s.className = /[.!?]["“”]?$/.test(part) ? 'w breath' : 'w';
+        s.textContent = part;
+        frag.appendChild(s);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+    return Array.prototype.slice.call(root.querySelectorAll('.w, .act'));
+  }
+
+  function resetPace() {
+    words = wrapWords(sayEl);
+    slideMs = 0;
+    lastPos = -1;
+    paintPace();
+  }
+
+  /* How long the reading position stays on one unit. A six-letter word takes one beat at
+     `wpm`; longer words, emphasis and slow passages take more, fast passages less, and
+     punctuation adds a breath. */
+  function unitMs(el) {
+    var wait = parseFloat(el.getAttribute('data-wait'));
+    if (!isNaN(wait)) return wait * 1000;
+    var text = el.textContent;
+    var letters = text.replace(/[^0-9A-Za-zÄÖÜäöüß]/g, '').length;
+    var ms = 60000 / wpm * Math.min(Math.max(letters / 6, .5), 2.2);
+    if (el.closest('strong')) ms *= 1.35;
+    if (el.closest('.slow')) ms *= 1.4;
+    if (el.closest('.fast')) ms *= .75;
+    if (el.classList.contains('breath')) ms += 550;
+    else if (/[,;:]$/.test(text)) ms += 200;
+    return ms;
+  }
+
+  function paintPace() {
+    var pos = words.length;
+    var acc = 0;
+    for (var k = 0; k < words.length; k++) {
+      acc += unitMs(words[k]);
+      if (acc > slideMs) { pos = k; break; }
+    }
+    for (k = 0; k < words.length; k++) {
+      words[k].classList.toggle('spoken', k < pos);
+      words[k].classList.toggle('now', k === pos && running);
+    }
+    if (pos !== lastPos && words[pos] && running) {
+      var box = mainEl.getBoundingClientRect();
+      var r = words[pos].getBoundingClientRect();
+      if (r.bottom > box.top + box.height * .7) mainEl.scrollTop += r.top - (box.top + box.height * .4);
+    }
+    lastPos = pos;
+
+    var slideSec = Math.floor(slideMs / 1000);
+    var budgetSec = budgets[current];
+    slideClock.textContent = 'Slide ' + fmt(slideSec) + ' / ' + fmt(Math.round(budgetSec));
+    slideBarFill.style.width = Math.min(slideSec / budgetSec, 1) * 100 + '%';
+    paceEl.classList.toggle('over', slideSec > budgetSec);
+
+    var delta = Math.round(seconds - (startsAt[current] + Math.min(slideSec, budgetSec)));
+    var state = Math.abs(delta) < 15 ? 'onpace' : delta > 0 ? 'behind' : 'ahead';
+    paceDelta.className = state;
+    paceDelta.textContent = state === 'onpace' ? 'on pace' : fmt(Math.abs(delta)) + (state === 'behind' ? ' behind' : ' ahead');
+    wpmEl.textContent = wpm + ' wpm';
+  }
+
+  function setWpm(v) {
+    wpm = Math.min(Math.max(v, 60), 220);
+    try { localStorage.setItem(WPM_KEY, String(wpm)); } catch (e) {}
+    paintPace();
+  }
+  document.getElementById('slowerBtn').addEventListener('click', function () { setWpm(wpm - 10); });
+  document.getElementById('fasterBtn').addEventListener('click', function () { setWpm(wpm + 10); });
+
+  setInterval(function () {
+    if (!running) return;
+    slideMs += PACE_STEP;
+    paintPace();
+  }, PACE_STEP);
+
+  timerBtn.addEventListener('click', function () { setTimer(!running); paintPace(); });
+  resetBtn.addEventListener('click', function () {
+    seconds = 0;
+    elapsedEl.textContent = fmt(0);
+    elapsedEl.classList.remove('over');
+  });
+
+  var clockEl = document.getElementById('clock');
+  function clock() {
+    var d = new Date();
+    clockEl.textContent = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+  }
+  clock();
+  setInterval(clock, 15000);
+
+  /* follow the deck's current position on load if one exists */
+  var stored = NaN;
+  try { stored = parseInt(localStorage.getItem(SYNC_KEY), 10); } catch (e) {}
+  if (!isNaN(stored)) current = Math.min(Math.max(stored, 0), notes.length - 1);
+  render(current);
+})();
+</script>

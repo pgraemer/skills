@@ -11,7 +11,7 @@ skills = [
   "grill-me", "grilling", "security-audit", "agent-browser",
   "friction-driven-development",
   "ponytail", "ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-help", "ponytail-gain",
-  "gh-stack",
+  "gh-stack", "live-demo-talk",
 ]
 instructions = ["collaboration", "planning", "architecture", "coding", "writing"]
 
