@@ -85,7 +85,7 @@
     align-items: start;
   }
   #script { display: flex; flex-direction: column; gap: 1.5rem; }
-  /* instructions, agent status and demo buttons stay in view beside the text while it scrolls */
+  /* cues, links and action buttons stay in view beside the text while it scrolls */
   #side {
     position: sticky;
     top: 0;
@@ -187,10 +187,8 @@
   #paceDelta.ahead { color: var(--gold); }
   #paceDelta.onpace { color: var(--green); }
 
-  #agent { font-family: var(--mono); font-size: .85rem; color: var(--green); }
-  #agent:empty { display: none; }
-
   #controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+  #controls:empty { display: none; }
   #controls button {
     font-family: var(--mono);
     font-size: .72rem;
@@ -204,7 +202,7 @@
   #controls button:hover, #controls button.on { background: var(--gold); border-color: var(--gold); color: #10151d; }
   #controls button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #controls::before {
-    content: 'Demo state by hand';
+    content: 'On the slides';
     width: 100%;
     font-family: var(--mono);
     font-size: .68rem;
@@ -213,10 +211,10 @@
     color: var(--faint);
   }
 
-  #results, #links { display: flex; flex-wrap: wrap; gap: .6rem; }
-  #results:empty, #links:empty { display: none; }
+  #links { display: flex; flex-wrap: wrap; gap: .6rem; }
+  #links:empty { display: none; }
   #links a { text-decoration: none; }
-  #results button, #links a {
+  #links a {
     font-family: var(--mono);
     font-size: .85rem;
     padding: .6rem 1.1rem;
@@ -226,9 +224,9 @@
     color: var(--green);
     cursor: pointer;
   }
-  #results button:hover, #links a:hover { background: var(--green); color: #10151d; }
-  #results button:focus-visible, #links a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-  #results button::before, #links a::before { content: '↗ '; }
+  #links a:hover { background: var(--green); color: #10151d; }
+  #links a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  #links a::before { content: '↗ '; }
 
   #cues { display: flex; flex-direction: column; gap: .5rem; }
   #cues div {
@@ -284,8 +282,6 @@
   <aside id="side">
     <div id="cues"></div>
     <div id="links"></div>
-    <div id="agent"></div>
-    <div id="results"></div>
     <div id="controls"></div>
   </aside>
 </main>
@@ -297,15 +293,6 @@
 
 <script>
 (function () {
-  /* shown on every slide; the deck shows the resulting state on every slide too */
-  var demoControls = [
-    { label: 'started', action: 'demo-start' },
-    { label: 'Ticket ✓', action: 'demo-ticket' },
-    { label: 'Prototype ✓', action: 'demo-proto' },
-    { label: 'PR ✓', action: 'demo-pr' },
-    { label: 'reset', action: 'demo-reset' }
-  ];
-
   /* stage directions for the `say` text; the pacing waits `seconds` on each one */
   function act(kind, label, seconds, text) {
     return '<span class="act ' + kind + '" data-wait="' + seconds + '">' + label + (seconds ? ' ' + seconds + 's' : '') + (text ? ' · ' + text : '') + '</span>';
@@ -338,23 +325,8 @@
       ]
     },
     {
-      title: 'Demo kick-off: an idea from the room',
-      budget: '2.5 min · total 3.5',
-      cues: [
-        'Take the first SMALL idea. Decline anything the demo prompt rules out.',
-        'No idea after 15 seconds? Take the first one from backup-ideas.md.',
-        'The terminal stays off the shared screen. The agent opens nothing itself: a green button appears here for every result.',
-        'The demo buttons below are the manual override when a report does not arrive.'
-      ],
-      say: [
-        'Before I say anything clever, I need something from you. One small idea. ' + ask(30, 'wait for the idea; after 15 s take the backup idea'),
-        'Thank you. ' + todo(40, 'put the idea into the IDEA line of prompt.md, run the start command, come back to the slides') + ' And now <strong>I ignore it until the end</strong>.',
-        'The plan: your idea becomes a ticket, the ticket a prototype, the prototype a pull request. While I talk. ' + pointAt(3, 'the status at the top right', ['#demoBar|0'])
-      ]
-    },
-    {
       title: 'One claim, written as a sentence',
-      budget: '1.5 min · total 5',
+      budget: '1.5 min · total 2.5',
       cues: ['Slow down. Let the sentence stand for two seconds before you speak.'],
       say: [
         pause(3, 'let them read the slide') + ' Say the claim in your own words.',
@@ -364,7 +336,7 @@
     },
     {
       title: 'A claim that numbers carry',
-      budget: '1.5 min · total 6.5',
+      budget: '1.5 min · total 4',
       cues: ['Say where the numbers come from and when they were counted.'],
       say: [
         pointAt(0, 'first number, then the second', ['.nums .n|0', '.nums .n|1']) + ' Walk through the numbers in the order the pointer visits them.',
@@ -372,10 +344,10 @@
       ]
     },
     {
-      title: 'Show and tell: real examples',
-      budget: '3 min · total 9.5',
+      title: 'Real examples',
+      budget: '3 min · total 7',
       cues: [
-        'Buffer slide. Stay here until the agent at the top right is done; if time is short, move on after two examples.',
+        'If time is short, move on after the first example.',
         'The links open in this browser. Bring that window onto the shared screen and ask whether everyone sees it.'
       ],
       links: [
@@ -383,32 +355,17 @@
         { label: 'Example #102', url: 'https://example.com/102' }
       ],
       say: [
-        'Before we look at what became of your idea, this is what such results look like for real.',
+        'Enough claims. This is what it looks like for real.',
         todo(40, 'open “Example #101”, scroll slowly') + ' Say what this is and who made it.',
         todo(30, 'open “Example #102”') + ' And the second one.'
       ]
     },
     {
-      title: 'Reveal: remember your idea?',
-      budget: '4 min · total 13.5',
-      cues: [
-        'The green buttons open ticket, prototype and pull request. If one is missing, the link is in the terminal after STAGE DONE.',
-        'Not finished? Say so and show what is there.',
-        'Do not merge anything live.'
-      ],
-      say: [
-        'A while ago one of you had an idea. Let us see what became of it while I was talking.',
-        todo(15, 'open the ticket, zoom in') + ' Here is the ticket. Is this what you meant? ' + ask(25, 'address the person by name'),
-        todo(60, 'open the prototype, use the feature once') + ' Here is the prototype.',
-        todo(40, 'open the pull request, scroll slowly through the diff') + ' And here is the pull request. <strong>It is a draft, and it waits for a human.</strong>'
-      ]
-    },
-    {
       title: 'Close',
-      budget: '1 min · total 14.5',
+      budget: '1 min · total 8',
       cues: ['Stop the timer. Leave this slide up during questions.'],
       say: [
-        'Say what the demo skipped and which human gate stayed.',
+        'One sentence on what the room can do tomorrow.',
         pause(2, 'look up') + ' <strong>The thesis, once more.</strong> ' + pause(1) + ' Thank you.'
       ]
     }
@@ -438,7 +395,7 @@
     controlsEl.innerHTML = '';
     var lastAction = '';
     try { lastAction = JSON.parse(localStorage.getItem(ACTION_KEY)).name; } catch (e) {}
-    (n.controls || []).concat(demoControls).forEach(function (c) {
+    (n.controls || []).forEach(function (c) {
       var b = document.createElement('button');
       b.textContent = c.label;
       if (c.action === lastAction) b.className = 'on';
@@ -526,52 +483,6 @@
     else if (e.key === 'Home') { go(0); }
     else if (e.key === 'End') { go(notes.length - 1); }
   });
-
-  /* what the demo agent last reported to server.py; empty when opened without start-talk.sh */
-  var agentEl = document.getElementById('agent');
-  var AGENT_STAGES = ['not started', 'writing the ticket', 'building the prototype', 'working on the pull request', 'done'];
-  var agentPoll = null;
-
-  /* one button per result the agent reported; the server opens it on this machine */
-  var resultsEl = document.getElementById('results');
-  var RESULT_LABELS = [['ticket', 'Open ticket'], ['prototype', 'Open prototype'], ['pr', 'Open PR']];
-  var shownResults = '';
-  function showResults(results) {
-    var key = JSON.stringify(results);
-    if (key === shownResults) return;
-    shownResults = key;
-    resultsEl.innerHTML = '';
-    RESULT_LABELS.forEach(function (r) {
-      if (!results[r[0]]) return;
-      var b = document.createElement('button');
-      b.textContent = r[1];
-      b.title = results[r[0]];
-      b.addEventListener('click', function () {
-        var x = new XMLHttpRequest();
-        x.open('POST', 'open');
-        x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-        x.send('what=' + r[0]);
-      });
-      resultsEl.appendChild(b);
-    });
-  }
-
-  function pollAgent() {
-    var x = new XMLHttpRequest();
-    x.open('GET', 'status');
-    x.onload = function () {
-      if (x.status === 404) { clearInterval(agentPoll); return; }
-      var st;
-      try { st = JSON.parse(x.responseText); } catch (e) { return; }
-      agentEl.textContent = st.seq ? 'Agent: ' + AGENT_STAGES[st.stage] + (st.note ? ' · ' + st.note : '') : '';
-      showResults(st.results || {});
-    };
-    x.send();
-  }
-  if (location.protocol.indexOf('http') === 0) {
-    pollAgent();
-    agentPoll = setInterval(pollAgent, 1000);
-  }
 
   /* elapsed timer + wall clock */
   var elapsedEl = document.getElementById('elapsed');
