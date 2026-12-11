@@ -29,13 +29,13 @@ include = ["global"]
 # to his "grilling" skill, so both are needed.
 [[import]]
 url = "https://github.com/mattpocock/skills.git"
-ref = "3e16bfae7f8810fc16e49adce5e7fe0773c79762"
+ref = "26fa27ad68141638ee4bc87a99b37dbca79a13da"
 skills = ["grill-me", "grilling"]
 
 # security-audit is Cloudflare's skill, pinned to a commit.
 [[import]]
 url = "https://github.com/cloudflare/security-audit-skill.git"
-ref = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+ref = "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6"
 skills = ["security-audit"]
 
 # agent-browser is Vercel's skill for its browser automation CLI, pinned to
